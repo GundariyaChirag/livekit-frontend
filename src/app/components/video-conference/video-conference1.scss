@@ -1,0 +1,737 @@
+@use "sass:color";
+
+// =========================================
+// VARIABLES - Colors & Spacing
+// =========================================
+$primary-green: #34a853;
+$dark-bg-primary: #121212;
+$dark-bg-secondary: #1e1e1e;
+$dark-bg-tertiary: #202124;
+$dark-bg-card: #2d2d2d;
+$dark-border: #333;
+$text-primary: #ffffff;
+$text-secondary: #eee;
+$text-muted: #aaa;
+$red-error: #ea4335;
+$red-danger: #ff0000;
+
+$spacing-xs: 8px;
+$spacing-sm: 12px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+
+$border-radius-sm: 8px;
+$border-radius-md: 12px;
+$border-radius-lg: 20px;
+$border-radius-full: 40px;
+
+$transition-speed: 0.3s;
+$z-index-control-bar: 100;
+$z-index-sidebar: 50;
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+// =========================================
+// BASE STYLES
+// =========================================
+* {
+  box-sizing: border-box;
+}
+
+// =========================================
+// LAYOUT - Main Container
+// =========================================
+.conference-wrapper {
+  width: 100%;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background: $dark-bg-primary;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  overflow: hidden;
+  display: flex;
+  transition: all $transition-speed ease-in-out;
+  margin: 0;
+  padding: 0;
+
+  &.chat-open {
+    .main-content {
+      margin-right: 0;
+    }
+  }
+}
+
+// =========================================
+// MAIN CONTENT AREA
+// =========================================
+.main-content {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  width: 100%;
+
+  .video-area {
+    flex: 1;
+    position: relative;
+    display: flex;
+    overflow: hidden;
+  }
+
+  .bottom-bar {
+    height: 80px; // Fixed height for controls
+    background: $dark-bg-secondary;
+    border-top: 1px solid $dark-border;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 200; 
+  }
+}
+
+// =========================================
+// JOIN UI - Initial Connection Screen
+// =========================================
+.join-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, $dark-bg-primary 0%, $dark-bg-secondary 100%);
+
+  .join-card {
+    background: $dark-bg-card;
+    padding: $spacing-xl;
+    border-radius: $border-radius-md;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    min-width: 350px;
+
+    h2 {
+      color: $text-primary;
+      margin-bottom: $spacing-lg;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: $spacing-md;
+      margin-bottom: $spacing-lg;
+
+      input {
+        background: $dark-bg-primary;
+        border: 1px solid $dark-border;
+        color: $text-primary;
+        padding: $spacing-sm;
+        border-radius: $border-radius-sm;
+
+        &:focus {
+          outline: none;
+          border-color: $primary-green;
+        }
+      }
+    }
+
+    .join-btn {
+      width: 100%;
+      background: $primary-green;
+      color: white;
+      border: none;
+      padding: $spacing-sm;
+      border-radius: $border-radius-sm;
+      cursor: pointer;
+      font-weight: 600;
+
+      &:hover {
+        filter: brightness(1.1);
+      }
+    }
+  }
+}
+
+::ng-deep .participant-container {
+  position: relative; // Context for the name tag
+  width: 100%;
+  height: 100%;
+  border-radius: $border-radius-md;
+  overflow: hidden;
+  background: $dark-bg-tertiary;
+
+  // The Name Tag
+  .participant-name {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 5;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(4px);
+  }
+
+  // Mute Indicator Icon
+  .mute-status {
+    color: $red-error;
+    font-size: 14px;
+  }
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; // Ensures video fills the box
+  }
+}
+
+.remote-mute-btn {
+  background: #ea4335; // Red color
+  border: none;
+  border-radius: 4px;
+  color: white;
+  padding: 2px 6px;
+  margin-left: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: transform 0.1s;
+
+  &:hover {
+    background: #d93025;
+    transform: scale(1.1);
+  }
+}
+
+::ng-deep .avatar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: $text-primary;
+  color: #000;
+  font-weight: 700;
+  font-size: 64px;
+  border-radius: $border-radius-md;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  grid-column: 2;
+  grid-row: 1;
+  width: 80%;
+  margin: auto;
+
+  &.avatar-active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.video-grid {
+  display: grid;
+  gap: $spacing-md;
+  padding: $spacing-md;
+  height: 100%;
+  width: 100%;
+  // Default: Responsive grid for normal calls
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-auto-rows: 1fr; 
+
+  &.screen-share-active {
+    display: grid !important;
+    grid-template-columns: 1fr 280px !important;
+    grid-template-rows: 100%; // Lock grid to container height
+    height: 100%;
+    max-height: 100vh;
+    overflow: hidden; // Prevent the WHOLE grid from scrolling
+    align-items: stretch;
+
+    // THE SCREEN SHARE
+    ::ng-deep .screen-share-video {
+      grid-column: 1;
+      grid-row: 1;
+      height: 100% !important;
+      width: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+
+    // THE PARTICIPANT CONTAINER (The right column)
+    // We force all camera/avatars into a scrollable area in column 2
+    display: grid;
+    grid-template-areas: "main sidebar";
+    
+    // This is the magic part: targeting all participants 
+    // and pushing them into a scrollable "sub-stack"
+    &::after {
+      display: none;
+    }
+
+    // Since all elements are siblings, we target the cameras/avatars 
+    // and use a fixed position or a specific container logic.
+    // Let's use a simpler approach: allow the grid to scroll but make 
+    // the screen share "sticky" so it never leaves the view.
+    
+    ::ng-deep .screen-share-video {
+      position: sticky;
+      top: 0;
+      left: 0;
+      z-index: 10;
+    }
+
+    // Allow the sidebar participants to scroll
+    overflow-y: auto; 
+    
+    ::ng-deep .camera-video, 
+    ::ng-deep .avatar {
+      grid-column: 2;
+      height: 180px !important;
+      margin-bottom: $spacing-sm;
+    }
+  }
+}
+
+// BASE CAMERA STYLE (Outside the active class)
+::ng-deep .camera-video {
+  width: 100%;
+  height: 100%; // Takes full grid cell height by default
+  object-fit: cover;
+  border-radius: $border-radius-md;
+  background: $dark-bg-tertiary;
+}
+
+// =========================================
+// CONTROL BAR
+// =========================================
+.control-bar {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  display: flex;
+  gap: $spacing-sm;
+  background: transparent;
+  padding: 0;
+  border-radius: $border-radius-full;
+  z-index: $z-index-control-bar;
+  backdrop-filter:none;
+  pointer-events: auto;
+
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: $spacing-sm $spacing-md;
+    background: $dark-bg-tertiary;
+    color: $text-primary;
+    border: none;
+    border-radius: $border-radius-lg;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+
+    small {
+      font-size: 10px;
+      display: block;
+      opacity: 0.8;
+    }
+
+    &:hover {
+      background: color.mix(white, $dark-bg-tertiary, 10%);
+      transform: translateY(-2px);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+
+    &.off {
+      background: $red-error;
+      color: white;
+    }
+
+    &.active {
+      background: $primary-green;
+      color: white;
+    }
+
+    &.leave-btn {
+      background: $red-danger;
+      color: white;
+
+      &:hover {
+        background: color.mix(black, $red-danger, 10%);
+      }
+    }
+  }
+}
+
+// =========================================
+// CHAT SIDEBAR
+// =========================================
+.chat-sidebar {
+  width: 320px;
+  background: $dark-bg-secondary;
+  border-left: 1px solid $dark-border;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  height: 100%;
+  max-height: 100vh;
+  overflow-y: auto;
+  z-index: $z-index-sidebar;
+  animation: slideIn $transition-speed ease;
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.3);
+
+  .chat-header {
+    padding: $spacing-md;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid $dark-border;
+    background: $dark-bg-tertiary;
+
+    h3 {
+      color: $text-primary;
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: $text-primary;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: $primary-green;
+      }
+    }
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: $spacing-md;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: $dark-border;
+      border-radius: 3px;
+
+      &:hover {
+        background: color.mix(white, $dark-border, 10%);
+      }
+    }
+
+    .message-item {
+      background: $dark-bg-card;
+      padding: $spacing-xs $spacing-sm;
+      border-radius: $border-radius-sm;
+      display: flex;
+      flex-direction: column;
+      animation: messageIn 0.2s ease;
+
+      .sender {
+        color: $primary-green;
+        font-size: 12px;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .text {
+        color: $text-secondary;
+        font-size: 13px;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+    }
+  }
+
+  .chat-input-area {
+    padding: $spacing-md;
+    display: flex;
+    gap: $spacing-xs;
+    border-top: 1px solid $dark-border;
+    background: $dark-bg-tertiary;
+
+    input {
+      flex: 1;
+      background: $dark-bg-primary;
+      border: 1px solid $dark-border;
+      color: $text-primary;
+      padding: $spacing-xs $spacing-sm;
+      border-radius: $border-radius-lg;
+      font-size: 13px;
+      transition: border-color 0.2s ease;
+
+      &:focus {
+        outline: none;
+        border-color: $primary-green;
+      }
+
+      &::placeholder {
+        color: $text-muted;
+      }
+    }
+
+    button {
+      background: $primary-green;
+      border: none;
+      color: $text-primary;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+
+      &:hover {
+        background: color.mix(black, $primary-green, 10%);
+        transform: scale(1.1);
+      }
+
+      &:active {
+        transform: scale(0.95);
+      }
+    }
+  }
+}
+
+// =========================================
+// ANIMATIONS
+// =========================================
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes messageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// =========================================
+// RESPONSIVE DESIGN
+// =========================================
+@media (max-width: 768px) {
+  .chat-sidebar {
+    width: 100%;
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+
+  .video-grid {
+    &.screen-share-active {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .control-bar {
+    bottom: $spacing-md;
+    padding: $spacing-xs $spacing-md;
+
+    button {
+      padding: $spacing-xs $spacing-sm;
+      font-size: 12px;
+
+      small {
+        font-size: 9px;
+      }
+    }
+  }
+
+  .join-card {
+    min-width: 0;
+    margin: $spacing-md;
+  }
+}
+
+// =========================================
+// UTILITY CLASSES
+// =========================================
+::ng-deep .hidden {
+  display: none !important;
+}
+
+::ng-deep .hidden-audio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.app-container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+.teams-nav {
+  width: 72px;
+  background: #464775; // Teams Purple
+  display: flex;
+  flex-direction: column;
+  padding-top: 20px;
+  
+  .nav-icon {
+    color: white;
+    text-align: center;
+    padding: 15px 0;
+    cursor: pointer;
+    font-size: 20px;
+    display: flex;
+    flex-direction: column;
+    
+    small { font-size: 10px; margin-top: 4px; }
+    &:hover { background: rgba(255,255,255,0.1); }
+    &.active { border-left: 4px solid white; background: rgba(255,255,255,0.2); }
+  }
+}
+
+.teams-dashboard {
+  padding: 40px;
+  width: 100%;
+  color: white;
+
+  .quick-create {
+    margin: 20px 0;
+    display: flex;
+    gap: 10px;
+    input { padding: 10px; border-radius: 4px; border: 1px solid #444; background: #222; color: white; width: 300px; }
+    button { background: #6264a7; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
+  }
+}
+
+.room-grid-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+  
+  .room-item {
+    background: #2d2d2d;
+    padding: 20px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    h3 { margin: 0; font-size: 16px; }
+    p { margin: 5px 0 0; font-size: 12px; color: #aaa; }
+    button { background: #444; border: none; color: white; padding: 5px 15px; border-radius: 4px; cursor: pointer; &:hover { background: #555; } }
+  }
+}
+
+.create-room-card {
+  background: #2d2d2d;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  max-width: 400px;
+  color: white;
+  text-align: left;
+
+  h3 {
+    margin: 0 0 8px 0;
+    font-size: 1.25rem;
+  }
+
+  p {
+    color: #aaa;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    input {
+      background: #121212;
+      border: 1px solid #333;
+      color: white;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+
+      &:focus {
+        outline: none;
+        border-color: #34a853;
+      }
+    }
+
+    button {
+      background: #34a853;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.2s;
+
+      &:hover:not(:disabled) {
+        filter: brightness(1.1);
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+  }
+}

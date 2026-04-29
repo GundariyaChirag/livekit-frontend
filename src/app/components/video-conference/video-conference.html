@@ -1,0 +1,228 @@
+<!-- <div class="conference-wrapper" [class.chat-open]="isChatOpen">
+
+  @if (room.state !== 'connected') {
+  <div class="join-container">
+    <div class="join-card">
+      <h2>Video Conference</h2>
+      <div class="input-group">
+        <input [(ngModel)]="participantName" placeholder="Enter your name" (keyup.enter)="joinRoom()" />
+        <input [(ngModel)]="roomName" placeholder="Room Name" />
+      </div>
+      <button class="join-btn" (click)="joinRoom()">Join Meeting</button>
+    </div>
+  </div>
+  }
+
+  @if (room && room.state === 'connected') {
+  <div class="main-content">
+    <div class="video-area">
+      <div #videoContainer class="video-grid" [class.screen-share-active]="isScreenSharing">
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="control-bar">
+        <button (click)="toggleMicrophone()" [class.off]="!isMicEnabled" title="Toggle Mic">
+          {{ isMicEnabled ? '🎙️' : '🔇' }}
+          <small>Mic</small>
+        </button>
+
+        <button (click)="toggleCamera()" [class.off]="!isCameraEnabled" title="Toggle Camera">
+          {{ isCameraEnabled ? '📹' : '🚫' }}
+          <small>Video</small>
+        </button>
+
+        <button (click)="toggleScreenShare()" [class.active]="isScreenSharing" title="Share Screen">
+          🖥️
+          <small>{{ isScreenSharing ? 'Stop' : 'Share' }}</small>
+        </button>
+
+        <button (click)="toggleChat()" [class.active]="isChatOpen" title="Toggle Chat">
+          💬
+          <small>Chat</small>
+        </button>
+
+        <button class="leave-btn" (click)="leaveRoom()" title="Leave Call">
+          📞
+          <small>Leave</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-sidebar" *ngIf="isChatOpen">
+    <div class="chat-header">
+      <h3>Chat</h3>
+      <button class="close-btn" (click)="toggleChat()">✕</button>
+    </div>
+    <div class="chat-messages">
+      <div *ngFor="let msg of chatMessages" class="message-item">
+        <span class="sender">{{ msg.sender }}:</span>
+        <span class="text">{{ msg.text }}</span>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <input [(ngModel)]="newMessage" (keyup.enter)="sendMessage()" placeholder="Type a message..." />
+      <button (click)="sendMessage()">➤</button>
+    </div>
+  </div>
+  }
+</div> -->
+
+<div class="app-container">
+  <aside class="teams-nav">
+    <div class="nav-icon" (click)="currentView = 'dashboard'" [class.active]="currentView === 'dashboard'">
+      🏠 <small>Home</small>
+    </div>
+    <div class="nav-icon" (click)="loadHistory()" [class.active]="currentView === 'history'">
+      📜 <small>History</small>
+    </div>
+  </aside>
+
+  <div class="conference-wrapper" [class.chat-open]="isChatOpen">
+
+    @if (currentView === 'dashboard') {
+    <div class="teams-dashboard">
+      <header class="dash-header">
+        <h1>Welcome, {{ participantName || 'Guest' }}</h1>
+
+        <div class="create-room-card">
+          <h3>Start a New Meeting</h3>
+          <p>Create a persistent room for your team collaboration.</p>
+          <div class="input-group">
+            <input [(ngModel)]="roomName" placeholder="e.g. Daily Standup" (keyup.enter)="onCreateRoom()"
+              [disabled]="isLoading" />
+            <button (click)="onCreateRoom()" [disabled]="isLoading">
+              {{ isLoading ? 'Creating...' : 'Create Room' }}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="room-grid-list">
+        @for (r of availableRooms; track r.id) {
+        <div class="room-item">
+          <div class="room-info">
+            <h3>{{ r.roomName }}</h3>
+            <p>ID: {{ r.id }}</p>
+          </div>
+          <button (click)="startMeeting(r.roomName)">Join</button>
+        </div>
+        } @empty {
+        <div class="no-rooms">
+          <p>No meetings found. Create one above!</p>
+        </div>
+        }
+      </div>
+    </div>
+    }
+
+    @if (currentView === 'lobby') {
+    <div class="join-container">
+      <div class="join-card">
+        <h2>Joining: {{ roomName }}</h2>
+        <div class="input-group">
+          <input [(ngModel)]="participantName" placeholder="Enter your name" (keyup.enter)="joinRoom()" />
+        </div>
+        <button class="join-btn" (click)="joinRoom()">Join Now</button>
+        <button (click)="currentView = 'dashboard'" class="text-link"
+          style="margin-top: 15px; color: #aaa; background: none; border: none; cursor: pointer;">Cancel</button>
+      </div>
+    </div>
+    }
+
+    @if (currentView === 'meeting') {
+    <div class="main-content">
+      <div class="video-area">
+        <div #videoContainer class="video-grid" [class.screen-share-active]="isScreenSharing"></div>
+      </div>
+
+      <div class="bottom-bar">
+        <div class="control-bar">
+          <button (click)="toggleMicrophone()" [class.off]="!isMicEnabled">
+            {{ isMicEnabled ? '🎙️' : '🔇' }}
+            <small>Mic</small>
+          </button>
+          <button (click)="toggleCamera()" [class.off]="!isCameraEnabled">
+            {{ isCameraEnabled ? '📹' : '🚫' }}
+            <small>Video</small>
+          </button>
+          <button (click)="toggleScreenShare()" [class.active]="isScreenSharing">
+            🖥️ <small>{{ isScreenSharing ? 'Stop' : 'Share' }}</small>
+          </button>
+          <button (click)="toggleChat()" [class.active]="isChatOpen">
+            💬 <small>Chat</small>
+          </button>
+          <button class="leave-btn" (click)="leaveRoom()">
+            📞 <small>Leave</small>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-sidebar" *ngIf="isChatOpen">
+      <div class="chat-header">
+        <h3>Meeting Chat</h3>
+        <button class="close-btn" (click)="toggleChat()">✕</button>
+      </div>
+      <div class="chat-messages">
+        <div *ngFor="let msg of chatMessages" class="message-item">
+          <span class="sender">{{ msg.sender }}:</span>
+          <span class="text">{{ msg.text }}</span>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input [(ngModel)]="newMessage" (keyup.enter)="sendMessage()" placeholder="Type a message..." />
+        <button (click)="sendMessage()">➤</button>
+      </div>
+    </div>
+    }
+
+    @if (currentView === 'history') {
+    <div class="history-container">
+      <div class="history-sidebar">
+        <h2>Call History</h2>
+        <div class="history-list">
+          @for (log of callHistory; track log.id) {
+          <div class="history-card" [class.active]="selectedHistoryRoom?.id === log.id"
+            (click)="viewHistoryDetail(log)">
+            <div class="card-title">
+              <strong>{{ log.roomName }}</strong>
+              <small>{{ log.createdAt | date:'shortTime' }}</small>
+            </div>
+            <div class="card-meta">
+              <!-- <span>{{ log.startTime | date:'mediumDate' }}</span>
+              <span>{{ log.duration || 0 }} mins</span> -->
+            </div>
+          </div>
+          }
+        </div>
+      </div>
+
+      <div class="history-chat-detail">
+        @if (selectedHistoryRoom) {
+        <div class="detail-header">
+          <h3>Chat Transcript: {{ selectedHistoryRoom.roomName }}</h3>
+        </div>
+        <div class="chat-transcript">
+          @for (msg of historyMessages; track $index) {
+          <div class="transcript-item">
+            <span class="t-sender">{{ msg.sender }}</span>
+            <span class="t-time">{{ msg.timeStamp | date:'shortTime' }}</span>
+            <p class="t-text">{{ msg.content }}</p>
+          </div>
+          } @empty {
+          <div class="empty-state">No messages were sent in this session.</div>
+          }
+        </div>
+        } @else {
+        <div class="empty-state-large">
+          <span>📜</span>
+          <p>Select a meeting to view the chat transcript</p>
+        </div>
+        }
+      </div>
+    </div>
+    }
+
+  </div>
+</div>
